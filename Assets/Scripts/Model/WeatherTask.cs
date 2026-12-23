@@ -57,6 +57,8 @@ namespace Assets.Scripts.Model
 		}
 
 		//ローカル変数
+		private static HttpClient _httpClient;
+
 		private string _apiKey;
 		private string _city;
 
@@ -103,6 +105,7 @@ namespace Assets.Scripts.Model
 			_sunsetTime = FactorySystemDatas.Create().GetSystemDate().Date.AddHours(19.0);
 			_sunriseTime = FactorySystemDatas.Create().GetSystemDate().Date.AddHours(5);
 			_location = new LocationData();
+			_httpClient = new HttpClient();
 		}
 
 
@@ -124,6 +127,7 @@ namespace Assets.Scripts.Model
 
 		public void Dispose()
 		{
+			_httpClient.Dispose();
 			_apiKey = string.Empty;
 			_city = string.Empty;
 			_timer?.Dispose();
@@ -151,31 +155,28 @@ namespace Assets.Scripts.Model
 		/// <returns></returns>
 		private async Task GetLocation()
 		{
-			using (var client = new HttpClient())
+			string req = ApiUrl.Replace("{city name}", _city);
+			UnityEngine.Debug.Log($"Request URL: {req}");
+			req = req.Replace("{API key}", _apiKey);
+			var result = await _httpClient.GetAsync(req);
+			if (result.IsSuccessStatusCode)
 			{
-				string req = ApiUrl.Replace("{city name}", _city);
-				UnityEngine.Debug.Log($"Request URL: {req}");
-				req = req.Replace("{API key}", _apiKey);
-				var result = await client.GetAsync(req);
-				if (result.IsSuccessStatusCode)
-				{
-					string json = await result.Content.ReadAsStringAsync();
-					json = json.TrimStart('[').TrimEnd(']');
+				string json = await result.Content.ReadAsStringAsync();
+				json = json.TrimStart('[').TrimEnd(']');
 
-					try
-					{
-						_location = JsonUtility.FromJson<LocationData>(json);
-					}
-					catch (Exception ex)
-					{
-						UnityEngine.Debug.LogError(ex.Message);
-					}
-					UnityEngine.Debug.Log($"lat: {_location.lat}, lon: {_location.lon}");
-				}
-				else
+				try
 				{
-					UnityEngine.Debug.LogError($"Failed to get location data: {result.StatusCode}");
+					_location = JsonUtility.FromJson<LocationData>(json);
 				}
+				catch (Exception ex)
+				{
+					UnityEngine.Debug.LogError(ex.Message);
+				}
+				UnityEngine.Debug.Log($"lat: {_location.lat}, lon: {_location.lon}");
+			}
+			else
+			{
+				UnityEngine.Debug.LogError($"Failed to get location data: {result.StatusCode}");
 			}
 		}
 
@@ -185,28 +186,25 @@ namespace Assets.Scripts.Model
 		/// <returns></returns>
 		private async Task GetWeather()
 		{
-			using (var client = new HttpClient())
+			string req = WeatherApiUrl.Replace("{lat}", _location.lat.ToString()).Replace("{lon}", _location.lon.ToString());
+			UnityEngine.Debug.Log($"Request URL: {req}");
+			req = req.Replace("{API key}", _apiKey);
+			var result = await _httpClient.GetAsync(req);
+			if (result.IsSuccessStatusCode)
 			{
-				string req = WeatherApiUrl.Replace("{lat}", _location.lat.ToString()).Replace("{lon}", _location.lon.ToString());
-				UnityEngine.Debug.Log($"Request URL: {req}");
-				req = req.Replace("{API key}", _apiKey);
-				var result = await client.GetAsync(req);
-				if (result.IsSuccessStatusCode)
-				{
-					string json = await result.Content.ReadAsStringAsync();
+				string json = await result.Content.ReadAsStringAsync();
 
-					WeatherResponse response = JsonUtility.FromJson<WeatherResponse>(json);
-					_weatherId = response.weather[0].id;
-					SysResponse sysres = JsonUtility.FromJson<SysResponse>(json);
-					_sunsetTime = DateTimeOffset.FromUnixTimeSeconds(sysres.sys.sunset).ToLocalTime();
-					_sunriseTime = DateTimeOffset.FromUnixTimeSeconds(sysres.sys.sunrise).ToLocalTime();
+				WeatherResponse response = JsonUtility.FromJson<WeatherResponse>(json);
+				_weatherId = response.weather[0].id;
+				SysResponse sysres = JsonUtility.FromJson<SysResponse>(json);
+				_sunsetTime = DateTimeOffset.FromUnixTimeSeconds(sysres.sys.sunset).ToLocalTime();
+				_sunriseTime = DateTimeOffset.FromUnixTimeSeconds(sysres.sys.sunrise).ToLocalTime();
 
-					UnityEngine.Debug.Log($"Weather: {_weatherId}, Sunset Time: {_sunsetTime}");
-				}
-				else
-				{
-					UnityEngine.Debug.LogError($"Failed to get weather data: {result.StatusCode}");
-				}
+				UnityEngine.Debug.Log($"Weather: {_weatherId}, Sunset Time: {_sunsetTime}");
+			}
+			else
+			{
+				UnityEngine.Debug.LogError($"Failed to get weather data: {result.StatusCode}");
 			}
 		}
 	}
