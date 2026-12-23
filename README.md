@@ -87,30 +87,6 @@ Controllerは一定間隔でModelから現在の行動を取得し、Viewへ指�
 
 ---
 
-## 📦 使用アセット
-
-### Riverside Park Parallaxing Background
-
-背景素材として、以下のアセットを使用しています。
-
-* Asset: **Riverside Park Parallaxing Background**
-* Author: **enjl**
-* License: **CC BY-SA 4.0**
-
-Asset:
-https://enjl.itch.io/parallaxing-background-riverside-park
-
-License:
-https://creativecommons.org/licenses/by-sa/4.0/
-
-このアセットはCreative Commons Attribution-ShareAlike 4.0 International（CC BY-SA 4.0）のライセンスに基づいて使用しています。
-
-アセットの著作権は原作者である **enjl** に帰属します。
-
-本アセットのライセンスおよび権利は、Camping_cat本体の権利・ライセンスとは別に扱われます。
-
----
-
 ## 🛠️ 開発環境
 
 * Unity
