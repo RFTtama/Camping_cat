@@ -155,7 +155,7 @@ namespace Assets.Scripts.Model
 		/// <returns></returns>
 		private async Task GetLocation()
 		{
-			string req = ApiUrl.Replace("{city name}", _city);
+			string req = ApiUrl.Replace("{city name}", Uri.EscapeDataString(_city));
 			UnityEngine.Debug.Log($"Request URL: {req}");
 			req = req.Replace("{API key}", _apiKey);
 			var result = await _httpClient.GetAsync(req);
