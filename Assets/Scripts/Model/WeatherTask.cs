@@ -195,8 +195,19 @@ namespace Assets.Scripts.Model
 				string json = await result.Content.ReadAsStringAsync();
 
 				WeatherResponse response = JsonUtility.FromJson<WeatherResponse>(json);
+				if ((response.weather.Length <= 0)
+				|| (null == response))
+				{
+					UnityEngine.Debug.LogError("No weather data found in response.");
+					return;
+				}
 				_weatherId = response.weather[0].id;
 				SysResponse sysres = JsonUtility.FromJson<SysResponse>(json);
+				if (null == sysres)
+				{
+					UnityEngine.Debug.LogError("Failed to parse sys data from weather response.");
+					return;
+				}
 				_sunsetTime = DateTimeOffset.FromUnixTimeSeconds(sysres.sys.sunset).ToLocalTime();
 				_sunriseTime = DateTimeOffset.FromUnixTimeSeconds(sysres.sys.sunrise).ToLocalTime();
 
