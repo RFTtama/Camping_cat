@@ -1,9 +1,7 @@
 ﻿using Assets.Scripts.Model;
 using Assets.Scripts.View;
 using Assets.Scripts.Controller;
-using UnityEditor.Rendering.LookDev;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class Program : MonoBehaviour
 {
