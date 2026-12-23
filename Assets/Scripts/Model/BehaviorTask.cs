@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
-using Assets.Scripts.BehaviorId;
 using System.Text;
 
 namespace Assets.Scripts.Model
@@ -21,6 +20,20 @@ namespace Assets.Scripts.Model
 		//定数
 		private const string CONFIG_FILE = "config.json";
 		private const int INTERVAL = 5000;
+
+		// 1日を10分刻みの枠で表す（144枠）
+		private const int MINUTES_PER_SLOT = 10;
+		private const int SLOTS_PER_DAY = 24 * 60 / MINUTES_PER_SLOT;
+
+		// 固定行動の枠番号（枠番号 * 10分 = 時刻）
+		private const int MORNING_SLEEP_END = 42;    // 7:00まで睡眠
+		private const int NIGHT_SLEEP_START = 138;   // 23:00から睡眠
+		private const int BREAKFAST_START = 45;      // 7:30
+		private const int BREAKFAST_END = 48;        // 8:00
+		private const int LUNCH_START = 72;          // 12:00
+		private const int LUNCH_END = 75;            // 12:30
+		private const int DINNER_START = 114;        // 19:00
+		private const int DINNER_END = 117;          // 19:30
 
 		private DateTime DateTimeNow => FactorySystemDatas.Create().GetSystemDate();
 
@@ -47,8 +60,8 @@ namespace Assets.Scripts.Model
 				_weatherTask.SetInitialData(cfg.apiKey, cfg.city);
 
 				//今日の行動リスト初期化
-				_todayBehavior = new BehaviorId.BehaviorId[144];
-				Array.Fill(_todayBehavior, BehaviorId.BehaviorId.Idle);
+				_todayBehavior = new BehaviorId[SLOTS_PER_DAY];
+				Array.Fill(_todayBehavior, BehaviorId.Idle);
 
 				//行動決定関数群初期化
 				BehaviorDecideFuncs = new Action[]
@@ -75,9 +88,9 @@ namespace Assets.Scripts.Model
 		//行動決定処理系
 
 		//行動構造体
-		private struct Bhavior
+		private struct Behavior
 		{
-			public BehaviorId.BehaviorId Id;
+			public BehaviorId Id;
 			public int Weight;
 			public ulong Weather;
 			public int MinTime;
@@ -85,39 +98,39 @@ namespace Assets.Scripts.Model
 		}
 
 		//ランダム行動リスト
-		private readonly Bhavior[] Behaviors =
+		private readonly Behavior[] Behaviors =
 		{
-		new Bhavior{ Id = BehaviorId.BehaviorId.FetchFirewood,     Weight = 5,
+		new Behavior{ Id = BehaviorId.FetchFirewood,     Weight = 5,
 			Weather = (ulong)(WeatherCondition.Mist | WeatherCondition.Clear | WeatherCondition.Clouds),
 			MinTime = 6, MaxTime = 12 },
 
-		new Bhavior{ Id = BehaviorId.BehaviorId.Stroll,            Weight = 15,
+		new Behavior{ Id = BehaviorId.Stroll,            Weight = 15,
 			Weather = (ulong)(WeatherCondition.Mist | WeatherCondition.Clear | WeatherCondition.Clouds),
 			MinTime = 3, MaxTime = 18 },
 
-		new Bhavior{ Id = BehaviorId.BehaviorId.StrollInRain,      Weight = 15,
+		new Behavior{ Id = BehaviorId.StrollInRain,      Weight = 15,
 			Weather = (ulong)(WeatherCondition.Drizzle | WeatherCondition.Rain | WeatherCondition.Snow),
 			MinTime = 3, MaxTime = 18 },
 
-		new Bhavior{ Id = BehaviorId.BehaviorId.Sunbathing,        Weight = 10,
+		new Behavior{ Id = BehaviorId.Sunbathing,        Weight = 10,
 			Weather = (ulong)(WeatherCondition.Clear),
 			MinTime = 3, MaxTime = 6 },
 
-		new Bhavior{ Id = BehaviorId.BehaviorId.ReadBook,          Weight = 10,
+		new Behavior{ Id = BehaviorId.ReadBook,          Weight = 10,
 			Weather = (ulong)(WeatherCondition.Clear | WeatherCondition.Clouds),
 			MinTime = 1, MaxTime = 18 },
 
-		new Bhavior{ Id = BehaviorId.BehaviorId.Grooming,         Weight = 5,
+		new Behavior{ Id = BehaviorId.Grooming,         Weight = 5,
 			Weather = (ulong)(WeatherCondition.All),
 			MinTime = 1, MaxTime = 1 },
 
-		new Bhavior{ Id = BehaviorId.BehaviorId.WatchingOutside,   Weight = 5,
+		new Behavior{ Id = BehaviorId.WatchingOutside,   Weight = 5,
 			Weather = (ulong)(WeatherCondition.Drizzle | WeatherCondition.Rain | WeatherCondition.Snow),
 			MinTime = 1, MaxTime = 1 },
 	};
 
 		//今日の行動リスト
-		private readonly BehaviorId.BehaviorId[] _todayBehavior;
+		private readonly BehaviorId[] _todayBehavior;
 
 		//行動決定関数
 		private readonly Action[] BehaviorDecideFuncs;
@@ -130,20 +143,20 @@ namespace Assets.Scripts.Model
 		private void SleepLayer()
 		{
 			//朝の睡眠時間を設定
-			for (int i = 0; i < 42; i++)
+			for (int i = 0; i < MORNING_SLEEP_END; i++)
 			{
-				if (BehaviorId.BehaviorId.Idle == _todayBehavior[i])
+				if (BehaviorId.Idle == _todayBehavior[i])
 				{
-					_todayBehavior[i] = BehaviorId.BehaviorId.Sleep;
+					_todayBehavior[i] = BehaviorId.Sleep;
 				}
 			}
 
 			//夜の睡眠時間を設定
-			for (int i = 138; i < _todayBehavior.Length; i++)
+			for (int i = NIGHT_SLEEP_START; i < _todayBehavior.Length; i++)
 			{
-				if (BehaviorId.BehaviorId.Idle == _todayBehavior[i])
+				if (BehaviorId.Idle == _todayBehavior[i])
 				{
-					_todayBehavior[i] = BehaviorId.BehaviorId.Sleep;
+					_todayBehavior[i] = BehaviorId.Sleep;
 				}
 			}
 		}
@@ -154,29 +167,29 @@ namespace Assets.Scripts.Model
 		private void MealLayer()
 		{
 			//朝食時間を設定
-			for (int i = 45; i < 48; i++)
+			for (int i = BREAKFAST_START; i < BREAKFAST_END; i++)
 			{
-				if (BehaviorId.BehaviorId.Idle == _todayBehavior[i])
+				if (BehaviorId.Idle == _todayBehavior[i])
 				{
-					_todayBehavior[i] = BehaviorId.BehaviorId.Breakfast;
+					_todayBehavior[i] = BehaviorId.Breakfast;
 				}
 			}
 
 			//昼食時間を設定
-			for (int i = 72; i < 75; i++)
+			for (int i = LUNCH_START; i < LUNCH_END; i++)
 			{
-				if (BehaviorId.BehaviorId.Idle == _todayBehavior[i])
+				if (BehaviorId.Idle == _todayBehavior[i])
 				{
-					_todayBehavior[i] = BehaviorId.BehaviorId.Launch;
+					_todayBehavior[i] = BehaviorId.Lunch;
 				}
 			}
 
 			//夕食時間を設定
-			for (int i = 114; i < 117; i++)
+			for (int i = DINNER_START; i < DINNER_END; i++)
 			{
-				if (BehaviorId.BehaviorId.Idle == _todayBehavior[i])
+				if (BehaviorId.Idle == _todayBehavior[i])
 				{
-					_todayBehavior[i] = BehaviorId.BehaviorId.Dinner;
+					_todayBehavior[i] = BehaviorId.Dinner;
 				}
 			}
 		}
@@ -189,15 +202,19 @@ namespace Assets.Scripts.Model
 			//日の入り時間を薪くべ時間に設定
 			DateTime sunset = _weatherTask.GetSunsetTime().DateTime;
 			TimeSpan ts = sunset - sunset.Date;
-			int sunsetIndex = (int)(ts.TotalMinutes / 10);
+			int sunsetIndex = (int)(ts.TotalMinutes / MINUTES_PER_SLOT);
+			sunsetIndex = Math.Clamp(sunsetIndex, 0, _todayBehavior.Length - 1);
 
 			//算出した日の入り時間が睡眠時間と被らないように調整
-			while (_todayBehavior[sunsetIndex] != BehaviorId.BehaviorId.Idle && sunsetIndex > 0)
+			while (sunsetIndex > 0 && _todayBehavior[sunsetIndex] != BehaviorId.Idle)
 			{
 				sunsetIndex--;
 			}
 
-			_todayBehavior[sunsetIndex] = BehaviorId.BehaviorId.FuelFire;
+			if (_todayBehavior[sunsetIndex] == BehaviorId.Idle)
+			{
+				_todayBehavior[sunsetIndex] = BehaviorId.FuelFire;
+			}
 		}
 
 		/// <summary>
@@ -205,15 +222,15 @@ namespace Assets.Scripts.Model
 		/// </summary>
 		private void RandomBehaviorLayer()
 		{
-			int ind = (int)((DateTimeNow - DateTimeNow.Date).TotalMinutes / 10);
-			BehaviorId.BehaviorId befBehavior = BehaviorId.BehaviorId.Idle;
+			int ind = (int)((DateTimeNow - DateTimeNow.Date).TotalMinutes / MINUTES_PER_SLOT);
+			BehaviorId befBehavior = BehaviorId.Idle;
 
 			while (true)
 			{
 				//次のアイドル時間帯を探す
 				for (; ind < _todayBehavior.Length; ind++)
 				{
-					if (BehaviorId.BehaviorId.Idle == _todayBehavior[ind])
+					if (BehaviorId.Idle == _todayBehavior[ind])
 					{
 						break;
 					}
@@ -225,7 +242,7 @@ namespace Assets.Scripts.Model
 				for (int i = ind; i < _todayBehavior.Length; i++)
 				{
 					toTime++;
-					if (BehaviorId.BehaviorId.Idle != _todayBehavior[i])
+					if (BehaviorId.Idle != _todayBehavior[i])
 					{
 						break;
 					}
@@ -237,17 +254,17 @@ namespace Assets.Scripts.Model
 					break;
 				}
 
-				List<Bhavior> selectedBehaviors = new List<Bhavior>();
+				List<Behavior> selectedBehaviors = new List<Behavior>();
 				int totalWeight = 0;
 
 				WeatherIdsUtil util = new WeatherIdsUtil(_currentWeather);
-				foreach (Bhavior bhavior in Behaviors)
+				foreach (Behavior behavior in Behaviors)
 				{
 					//対象の天候かつ、行動可能時間内かつ、直前の行動と異なる場合は選択肢に追加
-					if ((0 != (bhavior.Weather & (ulong)util.WeatherCondition)) && (bhavior.MinTime <= toTime) && (bhavior.Id != befBehavior))
+					if ((0 != (behavior.Weather & (ulong)util.WeatherCondition)) && (behavior.MinTime <= toTime) && (behavior.Id != befBehavior))
 					{
-						selectedBehaviors.Add(bhavior);
-						totalWeight += bhavior.Weight;
+						selectedBehaviors.Add(behavior);
+						totalWeight += behavior.Weight;
 					}
 				}
 
@@ -262,15 +279,15 @@ namespace Assets.Scripts.Model
 				int selected = rand.Next() % totalWeight;
 
 				totalWeight = 0;
-				Bhavior finalBehavior = selectedBehaviors[0];
+				Behavior finalBehavior = selectedBehaviors[0];
 
 				//重み付け抽選
-				foreach (Bhavior bhavior in selectedBehaviors)
+				foreach (Behavior behavior in selectedBehaviors)
 				{
-					totalWeight += bhavior.Weight;
+					totalWeight += behavior.Weight;
 					if (selected <= totalWeight)
 					{
-						finalBehavior = bhavior;
+						finalBehavior = behavior;
 						break;
 					}
 				}
@@ -331,11 +348,11 @@ namespace Assets.Scripts.Model
 				DateTime dt = FactorySystemDatas.Create().GetSystemDate().Date;
 				for (int i = 0; i < _todayBehavior.Length; i++)
 				{
-					tl.Add($"{dt.AddMinutes(i * 10):HH:mm}");
+					tl.Add($"{dt.AddMinutes(i * MINUTES_PER_SLOT):HH:mm}");
 				}
 
 				List<string> wr = new();
-				foreach (BehaviorId.BehaviorId id in _todayBehavior)
+				foreach (BehaviorId id in _todayBehavior)
 				{
 					wr.Add(id.ToString());
 				}
@@ -370,7 +387,7 @@ namespace Assets.Scripts.Model
 		/// 現在の行動IDを取得する
 		/// </summary>
 		/// <returns></returns>
-		public BehaviorId.BehaviorId GetNowBehaviorId()
+		public BehaviorId GetNowBehaviorId()
 		{
 			return _todayBehavior[GetNowBehaviorInd()];
 		}
@@ -381,7 +398,7 @@ namespace Assets.Scripts.Model
 		/// <returns></returns>
 		private int GetNowBehaviorInd()
 		{
-			return (int)((DateTimeNow - DateTimeNow.Date).TotalMinutes / 10);
+			return (int)((DateTimeNow - DateTimeNow.Date).TotalMinutes / MINUTES_PER_SLOT);
 		}
 
 		/// <summary>
@@ -390,13 +407,13 @@ namespace Assets.Scripts.Model
 		private void ClearWithoutCompatibleBehavior()
 		{
 			int ind = GetNowBehaviorInd();
-			BehaviorId.BehaviorId nowBehv = _todayBehavior[ind];
+			BehaviorId nowBehv = _todayBehavior[ind];
 
 			WeatherIdsUtil util = new WeatherIdsUtil(_currentWeather);
 
 			bool isCompatible = false;
 
-			foreach (Bhavior bh in Behaviors)
+			foreach (Behavior bh in Behaviors)
 			{
 				if (bh.Id == nowBehv)
 				{
@@ -418,7 +435,7 @@ namespace Assets.Scripts.Model
 
 				if (!isCompatible)
 				{
-					_todayBehavior[selectedInd] = BehaviorId.BehaviorId.Idle;
+					_todayBehavior[selectedInd] = BehaviorId.Idle;
 				}
 			}
 		}
@@ -447,8 +464,8 @@ namespace Assets.Scripts.Model
 		/// <returns></returns>
 		public string GetNowWeather()
 		{
-			WeatherIds wid = (WeatherIds)_weatherTask.GetWeatherId();
-			return wid.ToString();
+			// APIのID（802等）をカテゴリ名（Clouds等）に変換する
+			return new WeatherIdsUtil(_weatherTask.GetWeatherId()).WeatherId.ToString();
 		}
 
 		public void Dispose()

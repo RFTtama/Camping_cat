@@ -21,7 +21,7 @@ public class SunScript : MonoBehaviour
 	// Update is called once per frame
 	void Update()
 	{
-		DateTime nowTime = st.SystemTbl.GetUpDateTime();
+		DateTime nowTime = st.SystemTbl.GetUpdateTime();
 		if (nowTime == oldTime) return;
 
 		DateTime sunrise = st.SystemTbl.GetSunRiseTime();

@@ -1,7 +1,4 @@
-﻿using Assets.Scripts.BehaviorId;
-using System;
-using System.Drawing;
-using UnityEngine;
+﻿using System;
 
 namespace Assets.Scripts.View.StatusTable
 {
@@ -13,18 +10,18 @@ namespace Assets.Scripts.View.StatusTable
 
 		private SystemTable()
 		{
-			UpDateTime = new();
-			NowBehaviorId = BehaviorId.BehaviorId.Idle;
+			UpdateTime = new();
+			NowBehaviorId = BehaviorId.Idle;
 		}
 
 		// 要素定義
-		public string UpDateTimeString; //ログ用時間
+		public string UpdateTimeString; //ログ用時間
         public string SunSetTimeString; //ログ用時間
         public string SunRiseTimeString; //ログ用時間
 
-        public DateTime UpDateTime;
+        public DateTime UpdateTime;
 
-		public BehaviorId.BehaviorId NowBehaviorId;
+		public BehaviorId NowBehaviorId;
 
 		public string NowBehaviorName;
 
@@ -40,9 +37,9 @@ namespace Assets.Scripts.View.StatusTable
         /// 情報更新時間を取得する
         /// </summary>
         /// <returns></returns>
-        public DateTime GetUpDateTime()
+        public DateTime GetUpdateTime()
 		{
-			return UpDateTime;
+			return UpdateTime;
 		}
 
 		/// <summary>
@@ -50,7 +47,7 @@ namespace Assets.Scripts.View.StatusTable
 		/// </summary>
 		/// <returns></returns>
 
-		public BehaviorId.BehaviorId GetNowBehaviorId()
+		public BehaviorId GetNowBehaviorId()
 		{
 			return NowBehaviorId;
 		}
@@ -90,6 +87,31 @@ namespace Assets.Scripts.View.StatusTable
 		public string GetNowWeather()
 		{
 			return NowWeather;
+		}
+
+		public void SetUpdateTime(DateTime updateTime)
+		{
+			UpdateTime = updateTime;
+			UpdateTimeString = updateTime.ToString();
+		}
+
+		public void SetNowBehavior(BehaviorId behaviorId, string behaviorName)
+		{
+			NowBehaviorId = behaviorId;
+			NowBehaviorName = behaviorName;
+		}
+
+		public void SetSunTimes(DateTime sunRiseTime, DateTime sunSetTime)
+		{
+			SunRiseTime = sunRiseTime;
+			SunSetTime = sunSetTime;
+			SunRiseTimeString = sunRiseTime.ToString();
+			SunSetTimeString = sunSetTime.ToString();
+		}
+
+		public void SetNowWeather(string nowWeather)
+		{
+			NowWeather = nowWeather;
 		}
 	}
 }

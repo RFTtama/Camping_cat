@@ -1,8 +1,6 @@
-﻿using UnityEngine;
-using System;
+﻿using System;
 using Assets.Scripts.View;
 using Assets.Scripts.Model;
-using System.ComponentModel;
 
 namespace Assets.Scripts.Controller
 {
@@ -37,7 +35,7 @@ namespace Assets.Scripts.Controller
 		/// </summary>
 		/// <param name="view">viewのインスタンス</param>
 		/// <param name="model">modelのインスタンス</param>
-		public void Initial(IView view, IModel model)
+		public void Initialize(IView view, IModel model)
 		{
 			// 各インスタンス設定
 			_view = view;

@@ -1,6 +1,4 @@
-﻿using UnityEngine;
-
-namespace Assets.Scripts.BehaviorId
+﻿namespace Assets.Scripts
 {
 	//行動ID
 	public enum BehaviorId
@@ -9,7 +7,7 @@ namespace Assets.Scripts.BehaviorId
 		Idle,               //アイドル
 		Sleep,              //睡眠
 		Breakfast,          //朝食
-		Launch,             //昼食
+		Lunch,             //昼食
 		Dinner,             //夕食
 		FuelFire,           //焚火に火をくべる
 

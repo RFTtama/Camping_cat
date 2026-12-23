@@ -1,16 +1,13 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.Text;
 
 namespace Assets.Scripts
 {
-	internal class DSystemDatas : ISystemDatas
+	internal class StubSystemDatas : ISystemDatas
 	{
-		private static Lazy<DSystemDatas> _lazy = new Lazy<DSystemDatas>(() => new(), isThreadSafe: true);
+		private static Lazy<StubSystemDatas> _lazy = new Lazy<StubSystemDatas>(() => new(), isThreadSafe: true);
 		public static ISystemDatas Instance => _lazy.Value;
 
-		private DSystemDatas() { }
+		private StubSystemDatas() { }
 
 		/// <summary>
 		/// システム上の時間情報を取得する

@@ -2,6 +2,7 @@
 {
 	public enum WeatherIds
 	{
+		Unknown = 0,
 		Thunderstorm = 200,
 		Drizzle = 300,
 		Rain = 500,
@@ -72,6 +73,7 @@
 			}
 			else
 			{
+				_weatherId = WeatherIds.Unknown;
 				UnityEngine.Debug.LogError("Unknown weather API ID: " + _apiId);
 			}
 		}
@@ -102,7 +104,7 @@
 					_weatherCondition = WeatherCondition.Clouds;
 					break;
 				default:
-					UnityEngine.Debug.LogError("Unknown weather ID: " + _weatherId);
+					_weatherCondition = 0;
 					break;
 			}
 		}

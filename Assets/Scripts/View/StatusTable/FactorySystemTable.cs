@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Assets.Scripts.View.StatusTable
+﻿namespace Assets.Scripts.View.StatusTable
 {
 	internal static class FactorySystemTable
 	{
@@ -10,7 +6,7 @@ namespace Assets.Scripts.View.StatusTable
 		{
 			if (DebugSettings.SYSTEM_TABLE_STUB)
 			{
-                return DSystemTable.Instance;
+                return StubSystemTable.Instance;
             }
 			return SystemTable.Instance;
 		}

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Assets.Scripts
+﻿namespace Assets.Scripts
 {
 	internal static class FactorySystemDatas
 	{
@@ -10,7 +6,7 @@ namespace Assets.Scripts
 		{
 			if (DebugSettings.SYSTEM_DATA_STUB)
 			{
-				return DSystemDatas.Instance;
+				return StubSystemDatas.Instance;
 			}
 
 			return SystemDatas.Instance;

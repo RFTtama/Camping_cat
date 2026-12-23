@@ -1,6 +1,4 @@
-﻿using UnityEngine;
-using System;
-using Assets.Scripts.BehaviorId;
+﻿using System;
 
 namespace Assets.Scripts.View
 {
@@ -15,7 +13,7 @@ namespace Assets.Scripts.View
 
 	public struct ViewUpdateData
 	{
-		public BehaviorId.BehaviorId BehaviorId;
+		public BehaviorId BehaviorId;
 		public string BehaviorName;
 		public DateTime SunSetTime;
 		public DateTime SunRiseTime;
