@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -186,7 +187,7 @@ namespace Assets.Scripts.Model
 		/// <returns></returns>
 		private async Task GetWeather()
 		{
-			string req = WeatherApiUrl.Replace("{lat}", _location.lat.ToString()).Replace("{lon}", _location.lon.ToString());
+			string req = WeatherApiUrl.Replace("{lat}", _location.lat.ToString(CultureInfo.InvariantCulture)).Replace("{lon}", _location.lon.ToString(CultureInfo.InvariantCulture));
 			UnityEngine.Debug.Log($"Request URL: {req}");
 			req = req.Replace("{API key}", _apiKey);
 			var result = await _httpClient.GetAsync(req);
