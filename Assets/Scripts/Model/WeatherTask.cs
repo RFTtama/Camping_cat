@@ -153,8 +153,9 @@ namespace Assets.Scripts.Model
 		{
 			using (var client = new HttpClient())
 			{
-				string req = ApiUrl.Replace("{city name}", _city).Replace("{API key}", _apiKey);
+				string req = ApiUrl.Replace("{city name}", _city);
 				UnityEngine.Debug.Log($"Request URL: {req}");
+				req = req.Replace("{API key}", _apiKey);
 				var result = await client.GetAsync(req);
 				if (result.IsSuccessStatusCode)
 				{
@@ -186,8 +187,9 @@ namespace Assets.Scripts.Model
 		{
 			using (var client = new HttpClient())
 			{
-				string req = WeatherApiUrl.Replace("{API key}", _apiKey).Replace("{lat}", _location.lat.ToString()).Replace("{lon}", _location.lon.ToString());
+				string req = WeatherApiUrl.Replace("{lat}", _location.lat.ToString()).Replace("{lon}", _location.lon.ToString());
 				UnityEngine.Debug.Log($"Request URL: {req}");
+				req = req.Replace("{API key}", _apiKey);
 				var result = await client.GetAsync(req);
 				if (result.IsSuccessStatusCode)
 				{
