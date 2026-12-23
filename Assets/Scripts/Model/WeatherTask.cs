@@ -16,7 +16,7 @@ namespace Assets.Scripts.Model
 		//定数
 		private const int Interval = 10 * 60 * 1000;
 		//private const int Interval = 1000;
-		private const string ApiUrl = "http://api.openweathermap.org/geo/1.0/direct?q={city name}&appid={API key}";
+		private const string ApiUrl = "https://api.openweathermap.org/geo/1.0/direct?q={city name}&appid={API key}";
 		private const string WeatherApiUrl = "https://api.openweathermap.org/data/2.5/weather?lat={lat}&lon={lon}&appid={API key}";
 
 		//シリアライズ用
