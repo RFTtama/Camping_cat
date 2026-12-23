@@ -49,6 +49,7 @@ namespace Assets.Scripts.View
 
 			UnityEngine.Debug.Log("View Update Executed");
 
+#if UNITY_EDITOR
 			StringBuilder sb = new();
 
 			string json = JsonUtility.ToJson(systemTable);
@@ -61,6 +62,7 @@ namespace Assets.Scripts.View
 				sw.WriteLine();
 				UnityEngine.Debug.Log("View Log Wrote");
 			}
+#endif
 		}
 	}
 }
