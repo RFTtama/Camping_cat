@@ -47,7 +47,6 @@ namespace Assets.Scripts.View
 			systemTable.SunSetTimeString = systemTable.SunSetTime.ToString();
 			systemTable.NowWeather = arg.NowWeather;
 
-			UnityEngine.Debug.Log("View Update Executed");
 
 #if UNITY_EDITOR
 			StringBuilder sb = new();
@@ -60,7 +59,6 @@ namespace Assets.Scripts.View
 			{
 				sw.WriteLine(json);
 				sw.WriteLine();
-				UnityEngine.Debug.Log("View Log Wrote");
 			}
 #endif
 		}
