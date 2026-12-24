@@ -9,7 +9,9 @@ namespace Assets.Scripts.Model
 {
 	public class BehaviorTask : IDisposable
 	{
-		private static Lazy<BehaviorTask> _lazy = new Lazy<BehaviorTask>(() => new BehaviorTask(), isThreadSafe: true);
+		private static Lazy<BehaviorTask> _lazy = CreateLazy();
+
+		private static Lazy<BehaviorTask> CreateLazy() => new Lazy<BehaviorTask>(() => new BehaviorTask(), isThreadSafe: true);
 		public static BehaviorTask Instance => _lazy.Value;
 		private IWeatherTask _weatherTask;
 		private System.Threading.Timer _timer;
@@ -454,6 +456,7 @@ namespace Assets.Scripts.Model
 		{
 			_timer?.Dispose();
 			_weatherTask?.Dispose();
+			_lazy = CreateLazy();
 		}
 	}
 }

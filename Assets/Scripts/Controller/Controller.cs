@@ -26,7 +26,9 @@ namespace Assets.Scripts.Controller
 
 		public void Dispose()
 		{
-			_timer.Dispose();
+			_timer?.Dispose();
+			_timer = null;
+			_initialized = false;
 
 			_view = null;
 			_model = null;
@@ -39,6 +41,8 @@ namespace Assets.Scripts.Controller
 		/// <param name="model">modelのインスタンス</param>
 		public void Initial(IView view, IModel model)
 		{
+			if (_initialized) return;
+
 			// 各インスタンス設定
 			_view = view;
 			_model = model;
@@ -51,6 +55,7 @@ namespace Assets.Scripts.Controller
 
 			// タイマ始動
 			_timer = new System.Threading.Timer(TimerFunc, null, TIMER_INTERVAL, TIMER_INTERVAL);
+			_initialized = true;
 		}
 
 		/// <summary>
