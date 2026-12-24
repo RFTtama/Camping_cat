@@ -348,7 +348,6 @@ namespace Assets.Scripts.Model
 					sw.WriteLine(FactorySystemDatas.Create().GetSystemDate().ToString());
 					sw.WriteLine(sb.ToString());
 					sw.WriteLine();
-					UnityEngine.Debug.Log("Model Log Wrote");
 				}
 			}
 			catch (Exception ex)
