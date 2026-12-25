@@ -29,6 +29,12 @@ namespace Assets.Scripts.Model
 		}
 
 		[Serializable]
+		private class LocationResponse
+		{
+			public LocationData[] items;
+		}
+
+		[Serializable]
 		private class WeatherData
 		{
 			public int id;
@@ -163,16 +169,25 @@ namespace Assets.Scripts.Model
 			if (result.IsSuccessStatusCode)
 			{
 				string json = await result.Content.ReadAsStringAsync();
-				json = json.TrimStart('[').TrimEnd(']');
 
+				LocationResponse responce;
 				try
 				{
-					_location = JsonUtility.FromJson<LocationData>(json);
+					responce = JsonUtility.FromJson<LocationResponse>("{\"items\":" + json + "}");
 				}
 				catch (Exception ex)
 				{
 					UnityEngine.Debug.LogError(ex.Message);
+					return;
 				}
+
+				if ((responce?.items == null) || (responce.items.Length == 0) || (responce.items[0] == null))
+				{
+					UnityEngine.Debug.LogError("No location data found in response.");
+					return;
+				}
+
+				_location = responce.items[0];
 				UnityEngine.Debug.Log($"lat: {_location.lat}, lon: {_location.lon}");
 			}
 			else
