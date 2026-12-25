@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -16,7 +17,7 @@ namespace Assets.Scripts.Model
 		//定数
 		private const int Interval = 10 * 60 * 1000;
 		//private const int Interval = 1000;
-		private const string ApiUrl = "http://api.openweathermap.org/geo/1.0/direct?q={city name}&appid={API key}";
+		private const string ApiUrl = "https://api.openweathermap.org/geo/1.0/direct?q={city name}&appid={API key}";
 		private const string WeatherApiUrl = "https://api.openweathermap.org/data/2.5/weather?lat={lat}&lon={lon}&appid={API key}";
 
 		//シリアライズ用
@@ -25,6 +26,12 @@ namespace Assets.Scripts.Model
 		{
 			public double lat;
 			public double lon;
+		}
+
+		[Serializable]
+		private class LocationResponse
+		{
+			public LocationData[] items;
 		}
 
 		[Serializable]
@@ -57,6 +64,8 @@ namespace Assets.Scripts.Model
 		}
 
 		//ローカル変数
+		private static HttpClient _httpClient;
+
 		private string _apiKey;
 		private string _city;
 
@@ -103,6 +112,7 @@ namespace Assets.Scripts.Model
 			_sunsetTime = FactorySystemDatas.Create().GetSystemDate().Date.AddHours(19.0);
 			_sunriseTime = FactorySystemDatas.Create().GetSystemDate().Date.AddHours(5);
 			_location = new LocationData();
+			_httpClient = new HttpClient();
 		}
 
 
@@ -124,6 +134,7 @@ namespace Assets.Scripts.Model
 
 		public void Dispose()
 		{
+			_httpClient.Dispose();
 			_apiKey = string.Empty;
 			_city = string.Empty;
 			_timer?.Dispose();
@@ -151,30 +162,37 @@ namespace Assets.Scripts.Model
 		/// <returns></returns>
 		private async Task GetLocation()
 		{
-			using (var client = new HttpClient())
+			string req = ApiUrl.Replace("{city name}", Uri.EscapeDataString(_city));
+			UnityEngine.Debug.Log($"Request URL: {req}");
+			req = req.Replace("{API key}", _apiKey);
+			var result = await _httpClient.GetAsync(req);
+			if (result.IsSuccessStatusCode)
 			{
-				string req = ApiUrl.Replace("{city name}", _city).Replace("{API key}", _apiKey);
-				UnityEngine.Debug.Log($"Request URL: {req}");
-				var result = await client.GetAsync(req);
-				if (result.IsSuccessStatusCode)
-				{
-					string json = await result.Content.ReadAsStringAsync();
-					json = json.TrimStart('[').TrimEnd(']');
+				string json = await result.Content.ReadAsStringAsync();
 
-					try
-					{
-						_location = JsonUtility.FromJson<LocationData>(json);
-					}
-					catch (Exception ex)
-					{
-						UnityEngine.Debug.LogError(ex.Message);
-					}
-					UnityEngine.Debug.Log($"lat: {_location.lat}, lon: {_location.lon}");
-				}
-				else
+				LocationResponse responce;
+				try
 				{
-					UnityEngine.Debug.LogError($"Failed to get location data: {result.StatusCode}");
+					responce = JsonUtility.FromJson<LocationResponse>("{\"items\":" + json + "}");
 				}
+				catch (Exception ex)
+				{
+					UnityEngine.Debug.LogError(ex.Message);
+					return;
+				}
+
+				if ((responce?.items == null) || (responce.items.Length == 0) || (responce.items[0] == null))
+				{
+					UnityEngine.Debug.LogError("No location data found in response.");
+					return;
+				}
+
+				_location = responce.items[0];
+				UnityEngine.Debug.Log($"lat: {_location.lat}, lon: {_location.lon}");
+			}
+			else
+			{
+				UnityEngine.Debug.LogError($"Failed to get location data: {result.StatusCode}");
 			}
 		}
 
@@ -184,27 +202,36 @@ namespace Assets.Scripts.Model
 		/// <returns></returns>
 		private async Task GetWeather()
 		{
-			using (var client = new HttpClient())
+			string req = WeatherApiUrl.Replace("{lat}", _location.lat.ToString(CultureInfo.InvariantCulture)).Replace("{lon}", _location.lon.ToString(CultureInfo.InvariantCulture));
+			UnityEngine.Debug.Log($"Request URL: {req}");
+			req = req.Replace("{API key}", _apiKey);
+			var result = await _httpClient.GetAsync(req);
+			if (result.IsSuccessStatusCode)
 			{
-				string req = WeatherApiUrl.Replace("{API key}", _apiKey).Replace("{lat}", _location.lat.ToString()).Replace("{lon}", _location.lon.ToString());
-				UnityEngine.Debug.Log($"Request URL: {req}");
-				var result = await client.GetAsync(req);
-				if (result.IsSuccessStatusCode)
-				{
-					string json = await result.Content.ReadAsStringAsync();
+				string json = await result.Content.ReadAsStringAsync();
 
-					WeatherResponse response = JsonUtility.FromJson<WeatherResponse>(json);
-					_weatherId = response.weather[0].id;
-					SysResponse sysres = JsonUtility.FromJson<SysResponse>(json);
-					_sunsetTime = DateTimeOffset.FromUnixTimeSeconds(sysres.sys.sunset).ToLocalTime();
-					_sunriseTime = DateTimeOffset.FromUnixTimeSeconds(sysres.sys.sunrise).ToLocalTime();
-
-					UnityEngine.Debug.Log($"Weather: {_weatherId}, Sunset Time: {_sunsetTime}");
-				}
-				else
+				WeatherResponse response = JsonUtility.FromJson<WeatherResponse>(json);
+				if ((response.weather.Length <= 0)
+				|| (null == response))
 				{
-					UnityEngine.Debug.LogError($"Failed to get weather data: {result.StatusCode}");
+					UnityEngine.Debug.LogError("No weather data found in response.");
+					return;
 				}
+				_weatherId = response.weather[0].id;
+				SysResponse sysres = JsonUtility.FromJson<SysResponse>(json);
+				if (null == sysres)
+				{
+					UnityEngine.Debug.LogError("Failed to parse sys data from weather response.");
+					return;
+				}
+				_sunsetTime = DateTimeOffset.FromUnixTimeSeconds(sysres.sys.sunset).ToLocalTime();
+				_sunriseTime = DateTimeOffset.FromUnixTimeSeconds(sysres.sys.sunrise).ToLocalTime();
+
+				UnityEngine.Debug.Log($"Weather: {_weatherId}, Sunset Time: {_sunsetTime}");
+			}
+			else
+			{
+				UnityEngine.Debug.LogError($"Failed to get weather data: {result.StatusCode}");
 			}
 		}
 	}
