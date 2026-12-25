@@ -31,6 +31,6 @@ public class Program : MonoBehaviour
 	{
 		model?.Dispose();
 		view?.Dispose();
-		controller.Dispose();
+		controller?.Dispose();
 	}
 }

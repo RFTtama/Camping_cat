@@ -5,7 +5,9 @@ namespace Assets.Scripts.Model
 {
 	public class Model : IDisposable, IModel
 	{
-		private static Lazy<Model> _lazy = new Lazy<Model>(() => new Model(), isThreadSafe: true);
+		private static Lazy<Model> _lazy = CreateLazy();
+
+		private static Lazy<Model> CreateLazy() => new Lazy<Model>(() => new Model(), isThreadSafe: true);
 		public static Model Instance => _lazy.Value;
 
 		private BehaviorTask _behaviorTask;
@@ -63,6 +65,7 @@ namespace Assets.Scripts.Model
 		public void Dispose()
 		{
 			_behaviorTask?.Dispose();
+			_lazy = CreateLazy();
 		}
 	}
 }
