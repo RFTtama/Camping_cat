@@ -1,16 +1,13 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.Text;
 
 namespace Assets.Scripts.View.StatusTable
 {
-	internal class DSystemTable : ISystemTable
+	internal class StubSystemTable : ISystemTable
 	{
-		private static Lazy<DSystemTable> _lazy = new Lazy<DSystemTable>(() => new(), isThreadSafe: true);
+		private static Lazy<StubSystemTable> _lazy = new Lazy<StubSystemTable>(() => new(), isThreadSafe: true);
 		public static ISystemTable Instance => _lazy.Value;
 
-		private DSystemTable()
+		private StubSystemTable()
 		{
 
 		}
@@ -19,7 +16,7 @@ namespace Assets.Scripts.View.StatusTable
 		/// 情報更新時間を取得する
 		/// </summary>
 		/// <returns></returns>
-		public DateTime GetUpDateTime()
+		public DateTime GetUpdateTime()
 		{
 			return DateTime.Now.Date.AddHours(6).AddMinutes(0);
 		}
@@ -28,9 +25,9 @@ namespace Assets.Scripts.View.StatusTable
 		/// 現在の指示行動を取得する
 		/// </summary>
 		/// <returns></returns>
-		public BehaviorId.BehaviorId GetNowBehaviorId()
+		public BehaviorId GetNowBehaviorId()
 		{
-			return BehaviorId.BehaviorId.Idle;
+			return BehaviorId.Idle;
 		}
 
 		/// <summary>
@@ -39,7 +36,7 @@ namespace Assets.Scripts.View.StatusTable
 		/// <returns></returns>
 		public string GetNowBehaviorName()
 		{
-			return BehaviorId.BehaviorId.Idle.ToString();
+			return BehaviorId.Idle.ToString();
 		}
 
 		/// <summary>
@@ -68,5 +65,11 @@ namespace Assets.Scripts.View.StatusTable
 		{
 			return "Clear";
 		}
+
+		// スタブは固定値を返すため、更新は受け付けない
+		public void SetUpdateTime(DateTime updateTime) { }
+		public void SetNowBehavior(BehaviorId behaviorId, string behaviorName) { }
+		public void SetSunTimes(DateTime sunRiseTime, DateTime sunSetTime) { }
+		public void SetNowWeather(string nowWeather) { }
 	}
 }

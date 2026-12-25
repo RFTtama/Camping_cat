@@ -1,5 +1,4 @@
 ﻿using System;
-using Assets.Scripts.BehaviorId;
 
 namespace Assets.Scripts.Model
 {
@@ -15,7 +14,7 @@ namespace Assets.Scripts.Model
 		/// 今のキャラの行動IDを取得する
 		/// </summary>
 		/// <returns>行動ID</returns>
-		public BehaviorId.BehaviorId GetNowBehaviorId();
+		public BehaviorId GetNowBehaviorId();
 
 		/// <summary>
 		/// 日の出の時間を取得する

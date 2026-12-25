@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Drawing;
-using UnityEngine;
 
 namespace Assets.Scripts.View.StatusTable
 {
@@ -10,12 +8,12 @@ namespace Assets.Scripts.View.StatusTable
 		/// 情報更新時間を取得する
 		/// </summary>
 		/// <returns></returns>
-		public DateTime GetUpDateTime();
+		public DateTime GetUpdateTime();
 		/// <summary>
 		/// 現在の指示行動を取得する
 		/// </summary>
 		/// <returns></returns>
-		public BehaviorId.BehaviorId GetNowBehaviorId();
+		public BehaviorId GetNowBehaviorId();
 		/// <summary>
 		/// 現在の指示行動名を取得する
 		/// </summary>
@@ -36,5 +34,11 @@ namespace Assets.Scripts.View.StatusTable
 		/// </summary>
 		/// <returns></returns>
 		public string GetNowWeather();
+
+		// 情報の更新（スタブ実装では固定値を保つため何もしない）
+		public void SetUpdateTime(DateTime updateTime);
+		public void SetNowBehavior(BehaviorId behaviorId, string behaviorName);
+		public void SetSunTimes(DateTime sunRiseTime, DateTime sunSetTime);
+		public void SetNowWeather(string nowWeather);
 	}
 }

@@ -2,13 +2,13 @@
 
 namespace Assets.Scripts.Model.ForDebug
 {
-	internal class DWeatherTask : IWeatherTask
+	internal class StubWeatherTask : IWeatherTask
 	{
 		public static int WeatherIdForDebug { get; set; } = 800;
 		public static DateTimeOffset SunsetTimeForDebug { get; set; } = DateTimeOffset.Now.AddHours(6);
 
-		private static Lazy<DWeatherTask> _lazy = new Lazy<DWeatherTask>(() => new DWeatherTask(), isThreadSafe: true);
-		public static DWeatherTask Instance => _lazy.Value;
+		private static Lazy<StubWeatherTask> _lazy = new Lazy<StubWeatherTask>(() => new StubWeatherTask(), isThreadSafe: true);
+		public static StubWeatherTask Instance => _lazy.Value;
 
 		public void SetInitialData(string apiKey, string cityName)
 		{

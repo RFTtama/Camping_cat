@@ -1,7 +1,4 @@
 ﻿using Assets.Scripts.Model.ForDebug;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Assets.Scripts.Model
 {
@@ -11,7 +8,7 @@ namespace Assets.Scripts.Model
 		{
 			if (DebugSettings.WEATHER_TASK_STUB)
 			{
-				return DWeatherTask.Instance;
+				return StubWeatherTask.Instance;
 			}
             return WeatherTask.Instance;
 

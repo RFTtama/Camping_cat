@@ -1,5 +1,3 @@
-using Assets;
-using Assets.Scripts;
 using Assets.Scripts.View.StatusTable;
 using System;
 using UnityEngine;
@@ -22,7 +20,7 @@ public class NewMonoBehaviourScript : MonoBehaviour
 	// Update is called once per frame
 	void Update()
 	{
-		DateTime nowTime = st.SystemTbl.GetUpDateTime();
+		DateTime nowTime = st.SystemTbl.GetUpdateTime();
 		if (nowTime == oldTime) return;
 
 		Color cl = Color.white;

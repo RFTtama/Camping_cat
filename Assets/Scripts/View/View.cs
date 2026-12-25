@@ -1,6 +1,5 @@
 ﻿using UnityEngine;
 using System;
-using Assets.Scripts.BehaviorId;
 using Assets.Scripts.View.StatusTable;
 using System.IO;
 using System.Text;
@@ -14,7 +13,6 @@ namespace Assets.Scripts.View
 
 		// テーブル
 		IStatusTables statusTable;
-		SystemTable systemTable;
 
 
 		public void Dispose()
@@ -25,7 +23,6 @@ namespace Assets.Scripts.View
 		private View()
 		{
 			statusTable = FactoryStatusTable.GetInstance();
-			systemTable = SystemTable.Instance;
 		}
 
 		/// <summary>
@@ -36,16 +33,12 @@ namespace Assets.Scripts.View
 		{
 			ISystemDatas sd = FactorySystemDatas.Create();
 
-			// 各テーブルの情報を更新する
-			systemTable.UpDateTime = sd.GetSystemDate();
-			systemTable.UpDateTimeString = systemTable.UpDateTime.ToString();
-			systemTable.NowBehaviorId = arg.BehaviorId;
-			systemTable.NowBehaviorName = arg.BehaviorName;
-			systemTable.SunRiseTime = arg.SunRiseTime;
-			systemTable.SunSetTime = arg.SunSetTime;
-			systemTable.SunRiseTimeString = systemTable.SunRiseTime.ToString();
-			systemTable.SunSetTimeString = systemTable.SunSetTime.ToString();
-			systemTable.NowWeather = arg.NowWeather;
+			// 各テーブルの情報を更新する（スタブ設定時はスタブ側に書く）
+			ISystemTable systemTable = statusTable.SystemTbl;
+			systemTable.SetUpdateTime(sd.GetSystemDate());
+			systemTable.SetNowBehavior(arg.BehaviorId, arg.BehaviorName);
+			systemTable.SetSunTimes(arg.SunRiseTime, arg.SunSetTime);
+			systemTable.SetNowWeather(arg.NowWeather);
 
 
 #if UNITY_EDITOR

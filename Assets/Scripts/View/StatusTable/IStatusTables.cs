@@ -1,7 +1,4 @@
-﻿using System;
-using UnityEngine;
-
-namespace Assets.Scripts.View.StatusTable
+﻿namespace Assets.Scripts.View.StatusTable
 {
 	public interface IStatusTables
 	{

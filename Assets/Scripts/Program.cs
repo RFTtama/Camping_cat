@@ -19,7 +19,7 @@ public class Program : MonoBehaviour
 		model = Model.Instance;
 
 		// コントローラの初期化
-		controller.Initial(view, model);
+		controller.Initialize(view, model);
 	}
 
 	// Update is called once per frame
